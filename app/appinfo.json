@@ -1,0 +1,16 @@
+{
+  "id": "org.wifiauto.app",
+  "version": "1.1.0",
+  "vendor": "wifiauto",
+  "type": "web",
+  "main": "index.html",
+  "title": "WiFi Auto",
+  "icon": "assets/icon80.png",
+  "largeIcon": "assets/icon130.png",
+  "splashBackground": "assets/splash.png",
+  "spinnerOnLaunch": false,
+  "iconColor": "#1d4ed8",
+  "bgColor": "#0b1220",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

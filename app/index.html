@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WiFi Auto Tazele</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #0b1220; color: #e8eef7;
+    font-family: "LG Smart UI", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  #wrap { box-sizing: border-box; width: 100%; max-width: 1720px; margin: 0 auto; padding: 26px 48px 20px 48px; }
+  h1 { font-size: 46px; margin: 0; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; }
+  .sub { color: #8fa3bd; font-size: 21px; margin: 2px 0 12px 0; }
+  .pill { display: inline-block; padding: 4px 16px; border-radius: 999px; font-size: 21px; font-weight: 600; margin-left: 14px; }
+  .pill.on { background: #143d2a; color: #6ee7a8; }
+  .pill.off { background: #3a1f1f; color: #fca5a5; }
+  .pill.warn { background: #3d3520; color: #fcd34d; }
+
+  .layout { display: flex; gap: 26px; align-items: flex-start; }
+  .col.left { flex: 1.15; }
+  .col.right { flex: 0.85; }
+
+  .card { background: #131c2e; border: 1px solid #22304a; border-radius: 16px; padding: 2px 24px; margin-bottom: 16px; }
+  .card.info { padding: 12px 24px; }
+  .card.logcard { padding: 10px 24px 12px 24px; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #1e2a40; }
+  .row:last-child { border-bottom: none; }
+  .row .lbl { font-size: 25px; }
+  .row .hint { display: block; font-size: 18px; color: #7d90aa; margin-top: 1px; }
+
+  button { font-family: inherit; cursor: pointer; }
+  .btn {
+    font-size: 25px; padding: 9px 22px; border-radius: 11px;
+    background: #1d2a42; color: #e8eef7; border: 2px solid #2c3f5e; outline: none;
+  }
+  .btn:focus { border-color: #5aa9ff; box-shadow: 0 0 0 4px rgba(90,169,255,.35); background: #24344f; }
+  .btn.primary { background: #1d4ed8; border-color: #3b82f6; }
+  .btn.primary:focus { background: #2563eb; box-shadow: 0 0 0 4px rgba(96,165,250,.45); }
+  .btn.danger { background: #3b1d1d; border-color: #7f1d1d; color: #fecaca; }
+  .btn.danger:focus { background: #4c2020; border-color: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.35); }
+  .btn:disabled { opacity: .4; }
+
+  .switch { display: inline-flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; background: none; border: 2px solid transparent; border-radius: 10px; padding: 4px 8px; }
+  .switch:focus { border-color: #5aa9ff; }
+  .switch .track { width: 72px; height: 38px; border-radius: 999px; background: #2a3a55; position: relative; transition: background .15s; }
+  .switch .knob { position: absolute; top: 4px; left: 4px; width: 30px; height: 30px; border-radius: 50%; background: #8aa0bc; transition: left .15s, background .15s; }
+  .switch.on .track { background: #1d6f4a; }
+  .switch.on .knob { left: 38px; background: #6ee7a8; }
+
+  .stepper { display: inline-flex; align-items: center; gap: 12px; }
+  .stepper .val { min-width: 100px; text-align: center; font-size: 27px; font-weight: 700; }
+  .stepper .btn { padding: 5px 18px; font-size: 27px; }
+
+  .actions { display: flex; gap: 16px; margin: 14px 0 0 0; }
+
+  .info-line { display: flex; justify-content: space-between; gap: 16px; font-size: 22px; padding: 6px 0; border-bottom: 1px solid #1e2a40; }
+  .info-line:last-child { border-bottom: none; }
+  .info-line .k { color: #8fa3bd; }
+  .info-line .v { color: #e8eef7; font-weight: 600; text-align: right; }
+
+  #log { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 17px; color: #9fb2c9; line-height: 1.45; height: 330px; overflow: hidden; }
+
+  #offline { display: none; background: #3d3520; color: #fcd34d; border-radius: 14px; padding: 14px 22px; font-size: 23px; margin-bottom: 14px; }
+  #toast { position: fixed; right: 40px; bottom: 30px; background: #1d4ed8; color: #fff; padding: 12px 24px; border-radius: 12px; font-size: 24px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+
+  #modal { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(3,7,14,.78); align-items: center; justify-content: center; z-index: 10; }
+  #modal .box { background: #131c2e; border: 1px solid #3b4a66; border-radius: 18px; padding: 30px 36px; max-width: 860px; }
+  #modal h2 { margin: 0 0 12px 0; font-size: 36px; }
+  #modal p { color: #a9bbd3; font-size: 24px; line-height: 1.45; margin: 0 0 22px 0; }
+  #modal .btns { display: flex; gap: 16px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>WiFi Auto Tazele <span id="pill" class="pill off">…</span></h1>
+  <div class="sub">TV her uyandığında Wi-Fi'yi bir kez kapatıp açar (elle yaptığının otomatiği).</div>
+
+  <div id="offline">Betik çalışmıyor görünüyor. Uygulama içinden kaldırılmış olabilir; yeniden kurmak için uygulamayı yeniden yükleyin (install.py).</div>
+
+  <div class="layout">
+    <div class="col left">
+      <div class="card">
+        <div class="row">
+          <div class="lbl">Otomatik tazeleme<span class="hint">Kapalıysa uyanınca hiçbir şey yapılmaz</span></div>
+          <button id="swEnabled" class="switch" data-nav><span class="track"><span class="knob"></span></span><span id="swEnabledTxt">—</span></button>
+        </div>
+        <div class="row">
+          <div class="lbl">Uyandıktan sonra bekleme<span class="hint">TV uyandıktan kaç saniye sonra tazelensin (0–30, 0.5 adım)</span></div>
+          <div class="stepper">
+            <button class="btn" id="dDelayDec" data-nav>−</button>
+            <span class="val" id="dDelayVal">—</span>
+            <button class="btn" id="dDelayInc" data-nav>+</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Wi-Fi kapalı kalma süresi<span class="hint">Kaç saniye kapalı kalsın (0.5–10, 0.5 adım)</span></div>
+          <div class="stepper">
+            <button class="btn" id="dOffDec" data-nav>−</button>
+            <span class="val" id="dOffVal">—</span>
+            <button class="btn" id="dOffInc" data-nav>+</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="lbl">Soğuk açılışta da tazele<span class="hint">TV tamamen kapanıp açıldığında da bir kez tazelensin</span></div>
+          <button id="swBoot" class="switch" data-nav><span class="track"><span class="knob"></span></span><span id="swBootTxt">—</span></button>
+        </div>
+        <div class="row">
+          <div class="lbl">Kısa kapat-açta da tazele<span class="hint">TV'yi kapatıp hemen geri açınca (Active Standby dönüşü) da tazelensin</span></div>
+          <button id="swAs" class="switch" data-nav><span class="track"><span class="knob"></span></span><span id="swAsTxt">—</span></button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btnRefresh" data-nav>Şimdi tazele (test)</button>
+        <button class="btn danger" id="btnRemove" data-nav>Betiği kaldır…</button>
+      </div>
+    </div>
+
+    <div class="col right">
+      <div class="card info">
+        <div class="info-line"><span class="k">Son uyanma</span><span class="v" id="lastWake">—</span></div>
+        <div class="info-line"><span class="k">Son tazeleme</span><span class="v" id="lastRefresh">—</span></div>
+        <div class="info-line"><span class="k">Durum</span><span class="v" id="busyTxt">—</span></div>
+      </div>
+      <div class="card logcard">
+        <div class="lbl" style="font-size:20px;color:#7d90aa;margin:2px 0 6px 0;">Son olaylar</div>
+        <div id="log">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="box">
+    <h2>Betiği kaldır?</h2>
+    <p>Otomatik Wi-Fi tazeleme betiği durdurulacak; <b>boot hook</b> (açılışta başlatma) ve ayar/log dosyaları silinecek. Uygulama kurulu kalır; bir daha çalışmaz. Yeniden kullanmak istersen uygulamayı yeniden kurman yeterli.</p>
+    <div class="btns">
+      <button class="btn" id="mCancel" data-nav>Vazgeç</button>
+      <button class="btn danger" id="mOk" data-nav>Evet, kaldır</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'http://127.0.0.1:8123';
+  var st = null;
+  var removed = false;
+  var timer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.className = 'show';
+    setTimeout(function () { t.className = ''; }, 1800);
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    try {
+      var d = new Date(iso);
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    } catch (e) { return iso; }
+  }
+
+  function fmtNum(v) {
+    v = Number(v);
+    return (Math.round(v * 2) === Math.round(v) * 2) ? String(v) : v.toFixed(1);
+  }
+
+  function api(path, opts) {
+    return fetch(API + path, opts).then(function (r) { return r.json(); });
+  }
+
+  function postSettings(patch) {
+    if (!st) return;
+    var s = Object.assign({}, st.settings, patch);
+    api('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) })
+      .then(function (r) { st = r; render(); toast('Kaydedildi'); })
+      .catch(function () { toast('Kaydedilemedi'); });
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(v * 2) / 2)); }
+
+  function render() {
+    var connected = !!st && !removed;
+    $('offline').style.display = connected ? 'none' : 'block';
+    var pill = $('pill');
+    if (!connected) { pill.className = 'pill warn'; pill.textContent = removed ? 'KALDIRILDI' : 'ULAŞILAMIYOR'; }
+    else if (!st.settings.enabled) { pill.className = 'pill off'; pill.textContent = 'KAPALI'; }
+    else { pill.className = 'pill on'; pill.textContent = 'AÇIK'; }
+
+    $('lastWake').textContent = st ? fmtTime(st.lastWake) : '—';
+    if (st && st.lastRefresh) {
+      $('lastRefresh').textContent = fmtTime(st.lastRefresh.time) + ' (' + (st.lastRefresh.ok ? 'başarılı' : 'başarısız') + ', ' + st.lastRefresh.tookSec + ' sn)';
+    } else { $('lastRefresh').textContent = '—'; }
+    $('busyTxt').textContent = !connected ? '—' : ((st.busy) ? '⏳ tazeleniyor…' : 'Hazır');
+
+    if (st) {
+      var s = st.settings;
+      $('swEnabled').className = 'switch' + (s.enabled ? ' on' : '');
+      $('swEnabledTxt').textContent = s.enabled ? 'Açık' : 'Kapalı';
+      $('swBoot').className = 'switch' + (s.bootRefresh ? ' on' : '');
+      $('swBootTxt').textContent = s.bootRefresh ? 'Açık' : 'Kapalı';
+      $('swAs').className = 'switch' + (s.activeStandbyWake ? ' on' : '');
+      $('swAsTxt').textContent = s.activeStandbyWake ? 'Açık' : 'Kapalı';
+      $('dDelayVal').textContent = fmtNum(s.delayAfterWake) + ' sn';
+      $('dOffVal').textContent = fmtNum(s.offDuration) + ' sn';
+      $('log').textContent = (st.log || []).slice(-12).reverse().join('\n') || '—';
+    }
+    var dis = !connected;
+    ['swEnabled', 'swBoot', 'swAs', 'dDelayDec', 'dDelayInc', 'dOffDec', 'dOffInc', 'btnRefresh'].forEach(function (id) { $(id).disabled = dis; });
+  }
+
+  function refreshStatus() {
+    if (removed) return;
+    api('/api/status').then(function (r) { st = r; render(); }).catch(function () { render(); });
+  }
+
+  $('swEnabled').addEventListener('click', function () { if (st) postSettings({ enabled: !st.settings.enabled }); });
+  $('swBoot').addEventListener('click', function () { if (st) postSettings({ bootRefresh: !st.settings.bootRefresh }); });
+  $('swAs').addEventListener('click', function () { if (st) postSettings({ activeStandbyWake: !st.settings.activeStandbyWake }); });
+  $('dDelayDec').addEventListener('click', function () { if (st) postSettings({ delayAfterWake: clamp(st.settings.delayAfterWake - 0.5, 0, 30) }); });
+  $('dDelayInc').addEventListener('click', function () { if (st) postSettings({ delayAfterWake: clamp(st.settings.delayAfterWake + 0.5, 0, 30) }); });
+  $('dOffDec').addEventListener('click', function () { if (st) postSettings({ offDuration: clamp(st.settings.offDuration - 0.5, 0.5, 10) }); });
+  $('dOffInc').addEventListener('click', function () { if (st) postSettings({ offDuration: clamp(st.settings.offDuration + 0.5, 0.5, 10) }); });
+
+  $('btnRefresh').addEventListener('click', function () {
+    api('/api/refresh', { method: 'POST' }).then(function () { toast('Tazeleniyor…'); setTimeout(refreshStatus, 400); }).catch(function () { toast('Olmadı'); });
+  });
+
+  function openModal() { $('modal').style.display = 'flex'; $('mCancel').focus(); }
+  function closeModal() { $('modal').style.display = 'none'; }
+  $('btnRemove').addEventListener('click', openModal);
+  $('mCancel').addEventListener('click', closeModal);
+  $('mOk').addEventListener('click', function () {
+    closeModal();
+    api('/api/remove', { method: 'POST' }).then(function () { removed = true; render(); }).catch(function () { removed = true; render(); });
+  });
+
+  function navItems() { return Array.prototype.slice.call(document.querySelectorAll('[data-nav]')).filter(function (e) { return !e.disabled && e.offsetParent !== null; }); }
+  document.addEventListener('keydown', function (e) {
+    var items = navItems();
+    var i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (!items.length) return; items[(i + 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (!items.length) return; items[(i - 1 + items.length) % items.length].focus(); }
+  });
+
+  refreshStatus();
+  timer = setInterval(refreshStatus, 2500);
+})();
+</script>
+</body>
+</html>
