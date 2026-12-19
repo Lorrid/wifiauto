@@ -28,7 +28,7 @@ const SETTINGS_FILE = STATE_DIR + '/settings.json';
 const LOG_FILE = STATE_DIR + '/wifiauto.log';
 const HOOK_FILE = '/var/lib/webosbrew/init.d/91-wifiauto';
 const PORT = 8123;
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const DEFAULTS = {
   enabled: true,

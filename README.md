@@ -1,5 +1,7 @@
 # wifiauto — WiFi Auto Refresh for rooted LG webOS TVs
 
+**English** | [Türkçe](README.tr.md)
+
 A launcher-tile web app plus a small background helper. When the TV wakes up
 (from suspend, from a short off/on, or on a cold boot), it toggles Wi-Fi off
 and on **once**, giving the TV a fresh connection.
@@ -99,7 +101,9 @@ tv_util.py            tiny telnet helper used by install/uninstall
 
 ## Notes
 
-- The app UI and the helper's log lines are in Turkish.
+- The app UI is in Turkish (default) and English; switch with the button in
+  the top-right corner (stored per install in `localStorage`). The helper's
+  log lines are in Turkish.
 - Log reading on the TV: `tail -f /var/lib/webosbrew/wifiauto/wifiauto.log`
 - Tested on LG OLED42C24LA (C2), webOS 26 (SDK 11.2.0), firmware 43.21.74,
   plus a few other webOS 26 quirks; your mileage may vary.

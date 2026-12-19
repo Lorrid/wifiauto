@@ -12,8 +12,10 @@
     overflow: hidden;
   }
   #wrap { box-sizing: border-box; width: 100%; max-width: 1720px; margin: 0 auto; padding: 26px 48px 20px 48px; }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
   h1 { font-size: 46px; margin: 0; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; }
   .sub { color: #8fa3bd; font-size: 21px; margin: 2px 0 12px 0; }
+  .langbtn { font-size: 22px; padding: 8px 20px; margin-top: 6px; }
   .pill { display: inline-block; padding: 4px 16px; border-radius: 999px; font-size: 21px; font-weight: 600; margin-left: 14px; }
   .pill.on { background: #143d2a; color: #6ee7a8; }
   .pill.off { background: #3a1f1f; color: #fca5a5; }
@@ -77,20 +79,25 @@
 </head>
 <body>
 <div id="wrap">
-  <h1>WiFi Auto Tazele <span id="pill" class="pill off">…</span></h1>
-  <div class="sub">TV her uyandığında Wi-Fi'yi bir kez kapatıp açar (elle yaptığının otomatiği).</div>
+  <div class="head">
+    <div>
+      <h1><span id="h1text">WiFi Auto Tazele</span> <span id="pill" class="pill off">…</span></h1>
+      <div class="sub" data-i18n="sub"></div>
+    </div>
+    <button id="btnLang" class="btn langbtn" data-nav>English</button>
+  </div>
 
-  <div id="offline">Betik çalışmıyor görünüyor. Uygulama içinden kaldırılmış olabilir; yeniden kurmak için uygulamayı yeniden yükleyin (install.py).</div>
+  <div id="offline" data-i18n="offline"></div>
 
   <div class="layout">
     <div class="col left">
       <div class="card">
         <div class="row">
-          <div class="lbl">Otomatik tazeleme<span class="hint">Kapalıysa uyanınca hiçbir şey yapılmaz</span></div>
+          <div class="lbl"><span data-i18n="rowEnabledLabel"></span><span class="hint" data-i18n="rowEnabledHint"></span></div>
           <button id="swEnabled" class="switch" data-nav><span class="track"><span class="knob"></span></span><span id="swEnabledTxt">—</span></button>
         </div>
         <div class="row">
-          <div class="lbl">Uyandıktan sonra bekleme<span class="hint">TV uyandıktan kaç saniye sonra tazelensin (0–30, 0.5 adım)</span></div>
+          <div class="lbl"><span data-i18n="rowDelayLabel"></span><span class="hint" data-i18n="rowDelayHint"></span></div>
           <div class="stepper">
             <button class="btn" id="dDelayDec" data-nav>−</button>
             <span class="val" id="dDelayVal">—</span>
@@ -98,7 +105,7 @@
           </div>
         </div>
         <div class="row">
-          <div class="lbl">Wi-Fi kapalı kalma süresi<span class="hint">Kaç saniye kapalı kalsın (0.5–10, 0.5 adım)</span></div>
+          <div class="lbl"><span data-i18n="rowOffLabel"></span><span class="hint" data-i18n="rowOffHint"></span></div>
           <div class="stepper">
             <button class="btn" id="dOffDec" data-nav>−</button>
             <span class="val" id="dOffVal">—</span>
@@ -106,29 +113,29 @@
           </div>
         </div>
         <div class="row">
-          <div class="lbl">Soğuk açılışta da tazele<span class="hint">TV tamamen kapanıp açıldığında da bir kez tazelensin</span></div>
+          <div class="lbl"><span data-i18n="rowBootLabel"></span><span class="hint" data-i18n="rowBootHint"></span></div>
           <button id="swBoot" class="switch" data-nav><span class="track"><span class="knob"></span></span><span id="swBootTxt">—</span></button>
         </div>
         <div class="row">
-          <div class="lbl">Kısa kapat-açta da tazele<span class="hint">TV'yi kapatıp hemen geri açınca (Active Standby dönüşü) da tazelensin</span></div>
+          <div class="lbl"><span data-i18n="rowAsLabel"></span><span class="hint" data-i18n="rowAsHint"></span></div>
           <button id="swAs" class="switch" data-nav><span class="track"><span class="knob"></span></span><span id="swAsTxt">—</span></button>
         </div>
       </div>
 
       <div class="actions">
-        <button class="btn primary" id="btnRefresh" data-nav>Şimdi tazele (test)</button>
-        <button class="btn danger" id="btnRemove" data-nav>Betiği kaldır…</button>
+        <button class="btn primary" id="btnRefresh" data-nav data-i18n="btnRefresh"></button>
+        <button class="btn danger" id="btnRemove" data-nav data-i18n="btnRemove"></button>
       </div>
     </div>
 
     <div class="col right">
       <div class="card info">
-        <div class="info-line"><span class="k">Son uyanma</span><span class="v" id="lastWake">—</span></div>
-        <div class="info-line"><span class="k">Son tazeleme</span><span class="v" id="lastRefresh">—</span></div>
-        <div class="info-line"><span class="k">Durum</span><span class="v" id="busyTxt">—</span></div>
+        <div class="info-line"><span class="k" data-i18n="infoWake"></span><span class="v" id="lastWake">—</span></div>
+        <div class="info-line"><span class="k" data-i18n="infoRefresh"></span><span class="v" id="lastRefresh">—</span></div>
+        <div class="info-line"><span class="k" data-i18n="infoStatus"></span><span class="v" id="busyTxt">—</span></div>
       </div>
       <div class="card logcard">
-        <div class="lbl" style="font-size:20px;color:#7d90aa;margin:2px 0 6px 0;">Son olaylar</div>
+        <div class="lbl" style="font-size:20px;color:#7d90aa;margin:2px 0 6px 0;" data-i18n="logTitle"></div>
         <div id="log">—</div>
       </div>
     </div>
@@ -139,11 +146,11 @@
 
 <div id="modal">
   <div class="box">
-    <h2>Betiği kaldır?</h2>
-    <p>Otomatik Wi-Fi tazeleme betiği durdurulacak; <b>boot hook</b> (açılışta başlatma) ve ayar/log dosyaları silinecek. Uygulama kurulu kalır; bir daha çalışmaz. Yeniden kullanmak istersen uygulamayı yeniden kurman yeterli.</p>
+    <h2 data-i18n="modalTitle"></h2>
+    <p data-i18n-html="modalBody"></p>
     <div class="btns">
-      <button class="btn" id="mCancel" data-nav>Vazgeç</button>
-      <button class="btn danger" id="mOk" data-nav>Evet, kaldır</button>
+      <button class="btn" id="mCancel" data-nav data-i18n="modalCancel"></button>
+      <button class="btn danger" id="mOk" data-nav data-i18n="modalOk"></button>
     </div>
   </div>
 </div>
@@ -156,11 +163,101 @@
   var removed = false;
   var timer = null;
 
+  var I18N = {
+    tr: {
+      title: 'WiFi Auto Tazele',
+      sub: 'TV her uyandığında Wi-Fi\'yi bir kez kapatıp açar (elle yaptığının otomatiği).',
+      offline: 'Betik çalışmıyor görünüyor. Uygulama içinden kaldırılmış olabilir; yeniden kurmak için uygulamayı yeniden yükleyin (install.py).',
+      rowEnabledLabel: 'Otomatik tazeleme',
+      rowEnabledHint: 'Kapalıysa uyanınca hiçbir şey yapılmaz',
+      rowDelayLabel: 'Uyandıktan sonra bekleme',
+      rowDelayHint: 'TV uyandıktan kaç saniye sonra tazelensin (0–30, 0.5 adım)',
+      rowOffLabel: 'Wi-Fi kapalı kalma süresi',
+      rowOffHint: 'Kaç saniye kapalı kalsın (0.5–10, 0.5 adım)',
+      rowBootLabel: 'Soğuk açılışta da tazele',
+      rowBootHint: 'TV tamamen kapanıp açıldığında da bir kez tazelensin',
+      rowAsLabel: 'Kısa kapat-açta da tazele',
+      rowAsHint: 'TV\'yi kapatıp hemen geri açınca (Active Standby dönüşü) da tazelensin',
+      btnRefresh: 'Şimdi tazele (test)',
+      btnRemove: 'Betiği kaldır…',
+      infoWake: 'Son uyanma',
+      infoRefresh: 'Son tazeleme',
+      infoStatus: 'Durum',
+      logTitle: 'Son olaylar',
+      modalTitle: 'Betiği kaldır?',
+      modalBody: 'Otomatik Wi-Fi tazeleme betiği durdurulacak; <b>boot hook</b> (açılışta başlatma) ve ayar/log dosyaları silinecek. Uygulama kurulu kalır; bir daha çalışmaz. Yeniden kullanmak istersen uygulamayı yeniden kurman yeterli.',
+      modalCancel: 'Vazgeç',
+      modalOk: 'Evet, kaldır',
+      pillOn: 'AÇIK', pillOff: 'KAPALI', pillWarn: 'ULAŞILAMIYOR', pillRemoved: 'KALDIRILDI',
+      statusReady: 'Hazır', statusRefreshing: '⏳ tazeleniyor…', statusDash: '—',
+      okSuccess: 'başarılı', okFail: 'başarısız',
+      on: 'Açık', off: 'Kapalı',
+      sec: 'sn',
+      toastSaved: 'Kaydedildi', toastSaveFail: 'Kaydedilemedi', toastRefreshing: 'Tazeleniyor…', toastFail: 'Olmadı',
+      langName: 'English'
+    },
+    en: {
+      title: 'WiFi Auto Refresh',
+      sub: 'When the TV wakes up, it toggles Wi-Fi off and on once (the automated version of doing it by hand).',
+      offline: 'The helper does not seem to be running. It may have been removed from inside the app; reinstall the app to set it up again (install.py).',
+      rowEnabledLabel: 'Automatic refresh',
+      rowEnabledHint: 'When off, nothing happens on wake',
+      rowDelayLabel: 'Delay after wake',
+      rowDelayHint: 'Seconds to wait after the TV wakes (0–30, 0.5 steps)',
+      rowOffLabel: 'Wi-Fi off duration',
+      rowOffHint: 'How long Wi-Fi stays off (0.5–10, 0.5 steps)',
+      rowBootLabel: 'Also refresh on cold boot',
+      rowBootHint: 'Also refresh once after the TV fully shuts down and starts again',
+      rowAsLabel: 'Also refresh on short off/on',
+      rowAsHint: 'Also refresh when the TV is turned off and right back on (Active Standby return)',
+      btnRefresh: 'Refresh now (test)',
+      btnRemove: 'Remove helper…',
+      infoWake: 'Last wake',
+      infoRefresh: 'Last refresh',
+      infoStatus: 'Status',
+      logTitle: 'Recent events',
+      modalTitle: 'Remove the helper?',
+      modalBody: 'The auto Wi-Fi refresh helper will be stopped; the <b>boot hook</b> (autostart) and the settings/log files will be deleted. The app stays installed but no longer works. To use it again later, just reinstall the app.',
+      modalCancel: 'Cancel',
+      modalOk: 'Remove',
+      pillOn: 'ON', pillOff: 'OFF', pillWarn: 'UNREACHABLE', pillRemoved: 'REMOVED',
+      statusReady: 'Ready', statusRefreshing: '⏳ refreshing…', statusDash: '—',
+      okSuccess: 'ok', okFail: 'failed',
+      on: 'On', off: 'Off',
+      sec: 's',
+      toastSaved: 'Saved', toastSaveFail: 'Could not save', toastRefreshing: 'Refreshing…', toastFail: 'Failed',
+      langName: 'Türkçe'
+    }
+  };
+
+  var lang = 'tr';
+  try { var savedLang = localStorage.getItem('wifiauto.lang'); if (savedLang === 'en' || savedLang === 'tr') lang = savedLang; } catch (e) {}
+
+  function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.tr[k] || k; }
   function $(id) { return document.getElementById(id); }
 
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    $('h1text').textContent = t('title');
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    var hnodes = document.querySelectorAll('[data-i18n-html]');
+    for (var j = 0; j < hnodes.length; j++) hnodes[j].innerHTML = t(hnodes[j].getAttribute('data-i18n-html'));
+    $('btnLang').textContent = t('langName');
+  }
+
+  $('btnLang').addEventListener('click', function () {
+    lang = (lang === 'tr') ? 'en' : 'tr';
+    try { localStorage.setItem('wifiauto.lang', lang); } catch (e) {}
+    applyLang();
+    if (st) render();
+    toast(lang === 'tr' ? 'Türkçe' : 'English');
+  });
+
   function toast(msg) {
-    var t = $('toast'); t.textContent = msg; t.className = 'show';
-    setTimeout(function () { t.className = ''; }, 1800);
+    var el = $('toast'); el.textContent = msg; el.className = 'show';
+    setTimeout(function () { el.className = ''; }, 1800);
   }
 
   function fmtTime(iso) {
@@ -185,8 +282,8 @@
     if (!st) return;
     var s = Object.assign({}, st.settings, patch);
     api('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(s) })
-      .then(function (r) { st = r; render(); toast('Kaydedildi'); })
-      .catch(function () { toast('Kaydedilemedi'); });
+      .then(function (r) { st = r; render(); toast(t('toastSaved')); })
+      .catch(function () { toast(t('toastSaveFail')); });
   }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(v * 2) / 2)); }
@@ -195,26 +292,26 @@
     var connected = !!st && !removed;
     $('offline').style.display = connected ? 'none' : 'block';
     var pill = $('pill');
-    if (!connected) { pill.className = 'pill warn'; pill.textContent = removed ? 'KALDIRILDI' : 'ULAŞILAMIYOR'; }
-    else if (!st.settings.enabled) { pill.className = 'pill off'; pill.textContent = 'KAPALI'; }
-    else { pill.className = 'pill on'; pill.textContent = 'AÇIK'; }
+    if (!connected) { pill.className = 'pill warn'; pill.textContent = removed ? t('pillRemoved') : t('pillWarn'); }
+    else if (!st.settings.enabled) { pill.className = 'pill off'; pill.textContent = t('pillOff'); }
+    else { pill.className = 'pill on'; pill.textContent = t('pillOn'); }
 
     $('lastWake').textContent = st ? fmtTime(st.lastWake) : '—';
     if (st && st.lastRefresh) {
-      $('lastRefresh').textContent = fmtTime(st.lastRefresh.time) + ' (' + (st.lastRefresh.ok ? 'başarılı' : 'başarısız') + ', ' + st.lastRefresh.tookSec + ' sn)';
+      $('lastRefresh').textContent = fmtTime(st.lastRefresh.time) + ' (' + (st.lastRefresh.ok ? t('okSuccess') : t('okFail')) + ', ' + st.lastRefresh.tookSec + ' ' + t('sec') + ')';
     } else { $('lastRefresh').textContent = '—'; }
-    $('busyTxt').textContent = !connected ? '—' : ((st.busy) ? '⏳ tazeleniyor…' : 'Hazır');
+    $('busyTxt').textContent = !connected ? t('statusDash') : ((st.busy) ? t('statusRefreshing') : t('statusReady'));
 
     if (st) {
       var s = st.settings;
       $('swEnabled').className = 'switch' + (s.enabled ? ' on' : '');
-      $('swEnabledTxt').textContent = s.enabled ? 'Açık' : 'Kapalı';
+      $('swEnabledTxt').textContent = s.enabled ? t('on') : t('off');
       $('swBoot').className = 'switch' + (s.bootRefresh ? ' on' : '');
-      $('swBootTxt').textContent = s.bootRefresh ? 'Açık' : 'Kapalı';
+      $('swBootTxt').textContent = s.bootRefresh ? t('on') : t('off');
       $('swAs').className = 'switch' + (s.activeStandbyWake ? ' on' : '');
-      $('swAsTxt').textContent = s.activeStandbyWake ? 'Açık' : 'Kapalı';
-      $('dDelayVal').textContent = fmtNum(s.delayAfterWake) + ' sn';
-      $('dOffVal').textContent = fmtNum(s.offDuration) + ' sn';
+      $('swAsTxt').textContent = s.activeStandbyWake ? t('on') : t('off');
+      $('dDelayVal').textContent = fmtNum(s.delayAfterWake) + ' ' + t('sec');
+      $('dOffVal').textContent = fmtNum(s.offDuration) + ' ' + t('sec');
       $('log').textContent = (st.log || []).slice(-12).reverse().join('\n') || '—';
     }
     var dis = !connected;
@@ -235,7 +332,7 @@
   $('dOffInc').addEventListener('click', function () { if (st) postSettings({ offDuration: clamp(st.settings.offDuration + 0.5, 0.5, 10) }); });
 
   $('btnRefresh').addEventListener('click', function () {
-    api('/api/refresh', { method: 'POST' }).then(function () { toast('Tazeleniyor…'); setTimeout(refreshStatus, 400); }).catch(function () { toast('Olmadı'); });
+    api('/api/refresh', { method: 'POST' }).then(function () { toast(t('toastRefreshing')); setTimeout(refreshStatus, 400); }).catch(function () { toast(t('toastFail')); });
   });
 
   function openModal() { $('modal').style.display = 'flex'; $('mCancel').focus(); }
@@ -255,6 +352,7 @@
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (!items.length) return; items[(i - 1 + items.length) % items.length].focus(); }
   });
 
+  applyLang();
   refreshStatus();
   timer = setInterval(refreshStatus, 2500);
 })();
