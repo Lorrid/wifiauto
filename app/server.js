@@ -28,7 +28,7 @@ const SETTINGS_FILE = STATE_DIR + '/settings.json';
 const LOG_FILE = STATE_DIR + '/wifiauto.log';
 const HOOK_FILE = '/var/lib/webosbrew/init.d/91-wifiauto';
 const PORT = 8123;
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 const DEFAULTS = {
   enabled: true,
@@ -74,8 +74,17 @@ function saveSettings() {
   try { fs.writeFileSync(SETTINGS_FILE, JSON.stringify(cfg, null, 2)); } catch (e) { logLine('ayar yazilamadi: ' + e.message); }
 }
 
+function two(n) { return (n < 10 ? '0' : '') + n; }
+
+/* TV'nin yerel saatiyle (saat dilimi dahil) "YYYY-MM-DD HH:MM:SS" */
+function localStamp() {
+  const d = new Date();
+  return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' +
+    two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+}
+
 function logLine(msg) {
-  const line = new Date().toISOString() + ' ' + msg;
+  const line = localStamp() + ' ' + msg;
   logBuf.push(line);
   if (logBuf.length > 200) logBuf = logBuf.slice(-100);
   try { fs.appendFileSync(LOG_FILE, line + '\n'); } catch (e) {}
@@ -229,6 +238,8 @@ const server = http.createServer((req, res) => {
 /* ---------- baslat ---------- */
 ensureDir(STATE_DIR);
 loadSettings();
+/* onceki oturumun son log satirlarini belleğe al ("Son olaylar" bos kalmasin) */
+try { logBuf = fs.readFileSync(LOG_FILE, 'utf8').trim().split('\n').slice(-20); } catch (e) {}
 logLine('=== wifiauto v' + VERSION + ' basladi (pid ' + process.pid + ', argv: ' + process.argv.slice(2).join(' ') + ') ===');
 
 server.on('error', (e) => { logLine('server hatasi: ' + e.message); process.exit(0); });

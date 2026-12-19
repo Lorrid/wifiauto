@@ -274,6 +274,16 @@
     return (Math.round(v * 2) === Math.round(v) * 2) ? String(v) : v.toFixed(1);
   }
 
+  /* Eski ISO/UTC log satirlarini TV'nin yerel saatine cevirir; yeni satirlar zaten yerel. */
+  function fmtLogLine(ln) {
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z\s?(.*)$/.exec(ln);
+    if (!m) return ln;
+    var d = new Date(m[1] + 'T' + m[2] + ':' + m[3] + ':' + m[4] + 'Z');
+    if (isNaN(d.getTime())) return ln;
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + ' ' + m[5];
+  }
+
   function api(path, opts) {
     return fetch(API + path, opts).then(function (r) { return r.json(); });
   }
@@ -312,7 +322,7 @@
       $('swAsTxt').textContent = s.activeStandbyWake ? t('on') : t('off');
       $('dDelayVal').textContent = fmtNum(s.delayAfterWake) + ' ' + t('sec');
       $('dOffVal').textContent = fmtNum(s.offDuration) + ' ' + t('sec');
-      $('log').textContent = (st.log || []).slice(-12).reverse().join('\n') || '—';
+      $('log').textContent = (st.log || []).slice(-12).reverse().map(fmtLogLine).join('\n') || '—';
     }
     var dis = !connected;
     ['swEnabled', 'swBoot', 'swAs', 'dDelayDec', 'dDelayInc', 'dOffDec', 'dOffInc', 'btnRefresh'].forEach(function (id) { $(id).disabled = dis; });
